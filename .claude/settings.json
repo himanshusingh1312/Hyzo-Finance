@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx --yes create-next-app@latest . --js --tailwind --eslint --app --src-dir --import-alias \"@/*\" --use-npm --no-turbopack)",
+      "Bash(npx --yes create-next-app@latest hyzo-finance-tmp --js --tailwind --eslint --app --src-dir --import-alias \"@/*\" --use-npm --no-turbopack)",
+      "Bash(npm install *)",
+      "Bash(powershell -NoProfile -Command 'Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match '\\\\''next dev'\\\\'' -or $_.CommandLine -match '\\\\''next-server'\\\\'' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }')",
+      "Bash(netstat -ano)",
+      "Bash(taskkill //F //PID 15296)",
+      "Bash(npm run *)",
+      "Bash(tail -100 /tmp/nextdev.log)",
+      "Read(//tmp/**)",
+      "Bash(curl -s -o /dev/null -w \"dashboard: %{http_code}\\\\n\" http://localhost:3000/dashboard)",
+      "Bash(curl -s -o /dev/null -w \"invoices: %{http_code}\\\\n\" http://localhost:3000/invoices)",
+      "Bash(curl -s -o /dev/null -w \"upload: %{http_code}\\\\n\" http://localhost:3000/upload)",
+      "Bash(curl -s -o /dev/null -w \"manual: %{http_code}\\\\n\" http://localhost:3000/manual)",
+      "Bash(curl -s -o /dev/null -w \"review: %{http_code}\\\\n\" http://localhost:3000/review)",
+      "Bash(curl -s -X POST http://localhost:3000/api/invoices -H 'Content-Type: application/json' -d '{ *)",
+      "Bash(curl -s -o /dev/null -w '%{http_code}\\\\n' -X POST http://localhost:3000/api/invoices -H 'Content-Type: application/json' -d '{ *)",
+      "Bash(curl -s -X PATCH http://localhost:3000/api/invoices/6a620869ee46529df7e24a9c -H \"Content-Type: application/json\" -d '{\"verify\":true}')",
+      "Bash(curl -s -X DELETE http://localhost:3000/api/invoices/6a620869ee46529df7e24a9c)",
+      "Bash(curl -s http://localhost:3000/api/invoices/6a620869ee46529df7e24a9c)",
+      "Bash(curl -s http://localhost:3000/api/invoices)",
+      "Bash(node -e \"let d='';process.stdin.on\\('data',c=>d+=c\\).on\\('end',\\(\\)=>{const j=JSON.parse\\(d\\);console.log\\('invoice count:',j.invoices.length\\)}\\)\")",
+      "Bash(node -e \"console.log\\(require\\('crypto'\\).randomBytes\\(32\\).toString\\('hex'\\)\\)\")"
+    ]
+  }
+}
