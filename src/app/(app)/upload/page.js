@@ -1,63 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { CheckCircle2, CircleAlert, FileText, Loader2, ScanText } from "lucide-react";
+import { FileText } from "lucide-react";
 import DropZone from "@/components/upload/DropZone";
+import UploadStatusIcon from "@/components/upload/UploadStatusIcon";
 import Button, { LinkButton } from "@/components/ui/Button";
-import { uploadDocument } from "@/lib/documents/client";
-import { extractDocument, storeExtractionDraft } from "@/lib/extraction/client-browser";
-
-function StatusIcon({ status }) {
-  if (status === "uploading" || status === "reading") {
-    return <Loader2 className="animate-spin text-zinc-400" size={16} />;
-  }
-  if (status === "error" || status === "extract-failed") {
-    return <CircleAlert className="text-red-500" size={16} />;
-  }
-  if (status === "read") return <ScanText className="text-emerald-500" size={16} />;
-  return <CheckCircle2 className="text-emerald-500" size={16} />;
-}
+import { usePendingUploads } from "@/lib/uploads/PendingUploadsContext";
 
 export default function UploadPage() {
-  const [uploads, setUploads] = useState([]);
-
-  function patch(key, fields) {
-    setUploads((prev) => prev.map((u) => (u.key === key ? { ...u, ...fields } : u)));
-  }
-
-  function runExtraction(key, file, documentId) {
-    patch(key, { status: "reading" });
-    extractDocument(documentId)
-      .then(({ extraction, notConfigured }) => {
-        if (notConfigured) {
-          patch(key, { status: "not-configured" });
-          return;
-        }
-        storeExtractionDraft(documentId, extraction);
-        patch(key, { status: "read" });
-      })
-      .catch((err) => patch(key, { status: "extract-failed", error: err.message }));
-  }
-
-  function addFiles(fileList) {
-    const entries = [...fileList].map((file) => ({
-      key: `${file.name}-${file.size}-${Date.now()}-${Math.random()}`,
-      file,
-      status: "uploading",
-      document: null,
-      error: "",
-    }));
-    setUploads((prev) => [...prev, ...entries]);
-
-    entries.forEach((entry) => {
-      uploadDocument(entry.file)
-        .then(({ document, duplicate }) => {
-          patch(entry.key, { document, duplicate });
-          runExtraction(entry.key, entry.file, document.id);
-        })
-        .catch((err) => patch(entry.key, { status: "error", error: err.message }));
-    });
-  }
+  const { uploads, addFiles, runExtraction } = usePendingUploads();
 
   return (
     <section>
@@ -77,7 +27,7 @@ export default function UploadPage() {
                 <span className="min-w-0 truncate font-medium text-zinc-700 dark:text-zinc-200">
                   {upload.file.name}
                 </span>
-                <StatusIcon status={upload.status} />
+                <UploadStatusIcon status={upload.status} />
                 {upload.duplicate && (
                   <span className="flex-none rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
                     Already uploaded

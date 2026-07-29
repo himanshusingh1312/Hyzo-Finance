@@ -6,8 +6,9 @@ import { Paperclip, Sparkles } from "lucide-react";
 import { createInvoiceRequest } from "@/lib/invoices/client";
 import { DOC_TYPES } from "@/lib/invoices/constants";
 import { clearExtractionDraft, loadExtractionDraft } from "@/lib/extraction/client-browser";
+import { usePendingUploads } from "@/lib/uploads/PendingUploadsContext";
 import Button from "@/components/ui/Button";
-import { inputClass, labelClass, cardClass } from "@/components/ui/field";
+import { compactInputClass as inputClass, compactLabelClass as labelClass, cardClass } from "@/components/ui/field";
 import LineItemsEditor from "./LineItemsEditor";
 
 const EMPTY_FORM = {
@@ -28,6 +29,7 @@ export default function ManualEntryForm() {
   const searchParams = useSearchParams();
   const documentId = searchParams.get("documentId");
   const documentName = searchParams.get("name");
+  const { removeUploadByDocumentId } = usePendingUploads();
 
   const [form, setForm] = useState(EMPTY_FORM);
   const [items, setItems] = useState([]);
@@ -96,6 +98,7 @@ export default function ManualEntryForm() {
             : ". Open Bills to check to mark it done."
         }`,
       });
+      removeUploadByDocumentId(documentId);
       setForm(EMPTY_FORM);
       setItems([]);
     } catch (err) {
@@ -107,21 +110,21 @@ export default function ManualEntryForm() {
 
   return (
     <div>
-      <div className="mb-4 rounded-lg bg-sky-50 p-3 text-sm text-sky-900 dark:bg-sky-900/30 dark:text-sky-200">
+      <div className="mb-3 rounded-lg bg-sky-50 p-2.5 text-xs text-sky-900 dark:bg-sky-900/30 dark:text-sky-200">
         Fill the details you can see on the bill. GST fields can be checked by your accountant later.
       </div>
 
       {documentId && (
-        <div className={`mb-4 flex items-center justify-between gap-2.5 px-3 py-2.5 text-sm ${cardClass}`}>
+        <div className={`mb-3 flex items-center justify-between gap-2 px-2.5 py-2 text-xs ${cardClass}`}>
           <span className="flex min-w-0 items-center gap-2 truncate">
-            <Paperclip size={14} className="flex-none text-zinc-400" aria-hidden="true" />
+            <Paperclip size={13} className="flex-none text-zinc-400" aria-hidden="true" />
             Attached file: <strong className="truncate">{documentName || "uploaded file"}</strong>
           </span>
           <a
             href={`/api/documents/${documentId}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-none rounded-lg px-2.5 py-1 text-xs font-medium text-sky-600 hover:bg-sky-50 dark:text-sky-300 dark:hover:bg-sky-900/20"
+            className="flex-none rounded-lg px-2 py-1 text-xs font-medium text-sky-600 hover:bg-sky-50 dark:text-sky-300 dark:hover:bg-sky-900/20"
           >
             View
           </a>
@@ -129,8 +132,8 @@ export default function ManualEntryForm() {
       )}
 
       {lowConfidenceFields.length > 0 && (
-        <div className="mb-4 flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-900/30 dark:text-amber-200">
-          <Sparkles size={16} className="mt-0.5 flex-none" aria-hidden="true" />
+        <div className="mb-3 flex items-start gap-2 rounded-lg bg-amber-50 p-2.5 text-xs text-amber-900 dark:bg-amber-900/30 dark:text-amber-200">
+          <Sparkles size={14} className="mt-0.5 flex-none" aria-hidden="true" />
           <span>
             Details were read automatically from the file. Please check these before saving:{" "}
             <strong>{lowConfidenceFields.join(", ")}</strong>.
@@ -138,8 +141,8 @@ export default function ManualEntryForm() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className={`grid grid-cols-1 gap-4 p-4 sm:p-5 ${cardClass}`}>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <form onSubmit={handleSubmit} className={`grid grid-cols-1 gap-3 p-3 sm:p-4 ${cardClass}`}>
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <label className={labelClass}>
             Type of bill
             <select className={inputClass} value={form.docType} onChange={(e) => update("docType", e.target.value)}>
@@ -193,9 +196,9 @@ export default function ManualEntryForm() {
           </label>
         </div>
 
-        <div className="border-t border-black/8 pt-4 dark:border-white/10">
-          <h3 className="mb-3 text-sm font-medium text-zinc-500 dark:text-zinc-400">Tax breakup</h3>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="border-t border-black/8 pt-3 dark:border-white/10">
+          <h3 className="mb-2 text-xs font-medium text-zinc-500 dark:text-zinc-400">Tax breakup</h3>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             <label className={labelClass}>
               CGST
               <input
@@ -242,22 +245,23 @@ export default function ManualEntryForm() {
           </div>
         </div>
 
-        <div className="border-t border-black/8 pt-4 dark:border-white/10">
-          <h3 className="mb-2.5 text-sm font-medium text-zinc-500 dark:text-zinc-400">Items in this bill</h3>
+        <div className="border-t border-black/8 pt-3 dark:border-white/10">
+          <h3 className="mb-2 text-xs font-medium text-zinc-500 dark:text-zinc-400">Items in this bill</h3>
           <LineItemsEditor items={items} onChange={setItems} />
         </div>
 
-        <label className={`border-t border-black/8 pt-4 dark:border-white/10 ${labelClass}`}>
+        <label className={`border-t border-black/8 pt-3 dark:border-white/10 ${labelClass}`}>
           Notes
           <textarea rows={2} className={inputClass} value={form.notes} onChange={(e) => update("notes", e.target.value)} />
         </label>
 
-        <div className="flex gap-2.5">
-          <Button type="submit" variant="primary" disabled={saving}>
+        <div className="flex gap-2">
+          <Button type="submit" variant="primary" size="sm" disabled={saving}>
             {saving ? "Saving..." : "Save invoice"}
           </Button>
           <Button
             type="button"
+            size="sm"
             onClick={() => {
               setForm(EMPTY_FORM);
               setItems([]);
@@ -271,7 +275,7 @@ export default function ManualEntryForm() {
 
       {notice && (
         <div
-          className={`mt-3 rounded-lg p-3 text-sm ${
+          className={`mt-2.5 rounded-lg p-2.5 text-xs ${
             notice.tone === "error"
               ? "bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300"
               : "bg-sky-50 text-sky-900 dark:bg-sky-900/30 dark:text-sky-200"

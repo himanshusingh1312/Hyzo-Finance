@@ -33,7 +33,7 @@ export async function updateInvoiceRequest(id, payload) {
   return parse(response);
 }
 
-export async function archiveInvoiceRequest(id) {
+export async function deleteInvoiceRequest(id) {
   const response = await fetch(`/api/invoices/${id}`, { method: "DELETE" });
   return parse(response);
 }

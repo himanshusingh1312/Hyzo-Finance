@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
 import { ROLES } from "@/lib/auth/constants";
 import {
-  archiveInvoice,
+  deleteInvoice,
   findDuplicate,
   getInvoice,
   updateInvoice,
@@ -51,7 +51,7 @@ export async function DELETE(_request, { params }) {
   }
 
   const { id } = await params;
-  const invoice = await archiveInvoice(id, { actor: session.email });
+  const invoice = await deleteInvoice(id);
   if (!invoice) return NextResponse.json({ error: "Bill not found." }, { status: 404 });
   return NextResponse.json({ invoice });
 }

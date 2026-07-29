@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Download, Search } from "lucide-react";
-import { fetchInvoices, archiveInvoiceRequest } from "@/lib/invoices/client";
+import { fetchInvoices, deleteInvoiceRequest } from "@/lib/invoices/client";
 import { exportInvoicesToCsv } from "@/lib/invoices/export";
 import { useCurrentUser } from "@/lib/auth/useCurrentUser";
 import Button from "@/components/ui/Button";
@@ -36,11 +36,11 @@ export default function InvoicesPage() {
   }, [status, search]);
 
   async function handleDelete(invoice) {
-    if (!confirm(`Delete the bill from ${invoice.supplier} (${invoice.number})? It will be removed from all lists but kept for records.`)) {
+    if (!confirm(`Permanently delete the bill from ${invoice.supplier} (${invoice.number})? This cannot be undone.`)) {
       return;
     }
     try {
-      await archiveInvoiceRequest(invoice.id);
+      await deleteInvoiceRequest(invoice.id);
       load();
     } catch (err) {
       alert(err.message);

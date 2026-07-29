@@ -100,17 +100,10 @@ export async function updateInvoice(id, input, { requestedDone = false, actor } 
   return serialize({ ...existing, ...updateFields, _id: existing._id });
 }
 
-export async function archiveInvoice(id, { actor } = {}) {
+export async function deleteInvoice(id) {
   const col = await collection();
-  await col.updateOne(
-    { _id: new ObjectId(id) },
-    {
-      $set: {
-        status: STATUS.ARCHIVED,
-        updatedBy: actor ?? null,
-        updatedAt: new Date().toISOString(),
-      },
-    }
-  );
-  return getInvoice(id);
+  const existing = await col.findOne({ _id: new ObjectId(id) });
+  if (!existing) return null;
+  await col.deleteOne({ _id: new ObjectId(id) });
+  return serialize(existing);
 }
