@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Paperclip, Sparkles } from "lucide-react";
 import { createInvoiceRequest } from "@/lib/invoices/client";
-import { DOC_TYPES } from "@/lib/invoices/constants";
+import { CATEGORIES, DOC_TYPES } from "@/lib/invoices/constants";
 import { clearExtractionDraft, loadExtractionDraft } from "@/lib/extraction/client-browser";
 import { usePendingUploads } from "@/lib/uploads/PendingUploadsContext";
+import { formatMoney } from "@/lib/format";
 import Button from "@/components/ui/Button";
 import { compactInputClass as inputClass, compactLabelClass as labelClass, cardClass } from "@/components/ui/field";
 import LineItemsEditor from "./LineItemsEditor";
@@ -23,6 +24,7 @@ const EMPTY_FORM = {
   igst: "0",
   rounding: "0",
   notes: "",
+  category: CATEGORIES[0],
 };
 
 export default function ManualEntryForm() {
@@ -53,12 +55,18 @@ export default function ManualEntryForm() {
       igst: String(draft.igst),
       rounding: String(draft.rounding),
       notes: draft.notes,
+      category: draft.category || CATEGORIES[0],
     });
     setItems(draft.items);
     setLowConfidenceFields(draft.lowConfidenceFields);
     clearExtractionDraft(documentId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [documentId]);
+
+  const totalTaxable = useMemo(
+    () => items.reduce((sum, item) => sum + Number(item.taxable), 0),
+    [items]
+  );
 
   function update(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -73,7 +81,6 @@ export default function ManualEntryForm() {
       return;
     }
 
-    const taxable = items.reduce((sum, item) => sum + Number(item.taxable), 0);
     const rates = [...new Set(items.map((item) => Number(item.rate)))];
 
     setSaving(true);
@@ -81,7 +88,7 @@ export default function ManualEntryForm() {
       const { invoice } = await createInvoiceRequest({
         ...form,
         value: Number(form.value),
-        taxable,
+        taxable: totalTaxable,
         rate: rates.length === 1 ? rates[0] : "Multiple",
         cgst: Number(form.cgst),
         sgst: Number(form.sgst),
@@ -196,6 +203,15 @@ export default function ManualEntryForm() {
           </label>
         </div>
 
+        <label className={labelClass}>
+          Total taxable value
+          <input
+            disabled
+            className={`${inputClass} cursor-not-allowed opacity-70`}
+            value={formatMoney(totalTaxable)}
+          />
+        </label>
+
         <div className="border-t border-black/8 pt-3 dark:border-white/10">
           <h3 className="mb-2 text-xs font-medium text-zinc-500 dark:text-zinc-400">Tax breakup</h3>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -253,6 +269,15 @@ export default function ManualEntryForm() {
         <label className={`border-t border-black/8 pt-3 dark:border-white/10 ${labelClass}`}>
           Notes
           <textarea rows={2} className={inputClass} value={form.notes} onChange={(e) => update("notes", e.target.value)} />
+        </label>
+
+        <label className={labelClass}>
+          Category
+          <select className={inputClass} value={form.category} onChange={(e) => update("category", e.target.value)}>
+            {CATEGORIES.map((category) => (
+              <option key={category}>{category}</option>
+            ))}
+          </select>
         </label>
 
         <div className="flex gap-2">

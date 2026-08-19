@@ -11,7 +11,7 @@ const demoUsers = [
     email: "info@hyzo.in",
     name: "Hyzo Owner",
     role: "owner",
-    password: process.env.OWNER_PASSWORD || "hyzo-owner-2026",
+    password: process.env.OWNER_PASSWORD || "Test@1234",
   },
   {
     email: "account@hyzo.in",

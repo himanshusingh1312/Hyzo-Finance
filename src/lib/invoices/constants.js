@@ -10,6 +10,21 @@ export const DOC_TYPES = [
 
 export const GST_RATES = [0, 5, 12, 18, 28];
 
+export const CATEGORIES = [
+  "Business cards",
+  "Apparels",
+  "Corporate Gifts",
+  "Promotional Products",
+  "Office Stationary",
+  "Signs & Display",
+  "Writing instruments",
+  "Dtf Printing",
+  "Screen Printing",
+  "Embroidery",
+  "UV Printing",
+  "Sublimation Printing",
+];
+
 export const STATUS = {
   CHECK_NEEDED: "check_needed",
   PROBLEM: "problem",

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { CalendarRange, Download, LockKeyhole } from "lucide-react";
 import { fetchInvoices } from "@/lib/invoices/client";
+import { CATEGORIES } from "@/lib/invoices/constants";
 import { formatMoney, formatMonthLabel } from "@/lib/format";
 import { exportInvoicesToCsv } from "@/lib/invoices/export";
 import Button, { LinkButton } from "@/components/ui/Button";
@@ -26,6 +27,8 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(null);
+  const [vendor, setVendor] = useState("all");
+  const [category, setCategory] = useState("all");
 
   async function load() {
     setLoading(true);
@@ -51,12 +54,25 @@ export default function DashboardPage() {
     return `Last ${months} months`;
   }, [months, month]);
 
-  const recent = useMemo(
-    () => [...invoices].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5),
+  const vendorOptions = useMemo(
+    () => [...new Set(invoices.map((x) => x.supplier).filter(Boolean))].sort(),
     [invoices]
   );
 
-  const total = invoices.reduce((sum, x) => sum + Number(x.value || 0), 0);
+  const filteredInvoices = useMemo(
+    () =>
+      invoices.filter(
+        (x) => (vendor === "all" || x.supplier === vendor) && (category === "all" || x.category === category)
+      ),
+    [invoices, vendor, category]
+  );
+
+  const recent = useMemo(
+    () => [...filteredInvoices].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5),
+    [filteredInvoices]
+  );
+
+  const total = filteredInvoices.reduce((sum, x) => sum + Number(x.value || 0), 0);
 
   return (
     <section>
@@ -89,6 +105,28 @@ export default function DashboardPage() {
             <input type="month" className={inputClass} value={month} onChange={(e) => setMonth(e.target.value)} />
           </label>
         )}
+        <label className={labelClass}>
+          Filter by vendor
+          <select className={inputClass} value={vendor} onChange={(e) => setVendor(e.target.value)}>
+            <option value="all">All vendors</option>
+            {vendorOptions.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={labelClass}>
+          Filter by category
+          <select className={inputClass} value={category} onChange={(e) => setCategory(e.target.value)}>
+            <option value="all">All categories</option>
+            {CATEGORIES.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
         <Button onClick={load}>
           <CalendarRange size={14} aria-hidden="true" /> Show
         </Button>
@@ -96,10 +134,10 @@ export default function DashboardPage() {
 
       {error && <p className="mb-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
 
-      {loading ? <CardsSkeleton className="mb-5" /> : <MetricsGrid invoices={invoices} />}
+      {loading ? <CardsSkeleton className="mb-5" /> : <MetricsGrid invoices={filteredInvoices} />}
 
       <div className="mb-5 flex flex-wrap gap-2.5">
-        <Button onClick={() => exportInvoicesToCsv(invoices)}>
+        <Button onClick={() => exportInvoicesToCsv(filteredInvoices)}>
           <Download size={14} aria-hidden="true" /> Download this report
         </Button>
         <LinkButton href="/review">
@@ -118,14 +156,14 @@ export default function DashboardPage() {
               {formatMoney(total)} total
             </span>
           </div>
-          <SpendChart invoices={invoices} />
+          <SpendChart invoices={filteredInvoices} />
         </div>
         <div className={`p-4 ${cardClass}`}>
           <div className="mb-3">
             <h3 className="font-medium">Where you spent most</h3>
             <span className="text-xs text-zinc-500 dark:text-zinc-400">Your main vendors</span>
           </div>
-          <SupplierList invoices={invoices} />
+          <SupplierList invoices={filteredInvoices} />
         </div>
       </div>
 
